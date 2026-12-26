@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/rr_users/$(request.auth.uid)).data.role;
+    }
+
+    function isLandlord() {
+      return isSignedIn() && userRole() == 'landlord';
+    }
+
+    match /rr_users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    match /rr_properties/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.landlordId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.landlordId == request.auth.uid;
+    }
+
+    match /rr_flats/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.landlordId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.landlordId == request.auth.uid;
+    }
+
+    match /rr_tenants/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.landlordId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.landlordId == request.auth.uid;
+    }
+
+    match /rr_payments/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.landlordId == request.auth.uid ||
+        resource.data.tenantUserId == request.auth.uid ||
+        isLandlord()
+      );
+      allow create, update, delete: if isSignedIn() && request.resource.data.landlordId == request.auth.uid;
+    }
+
+    match /rr_deposits/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.landlordId == request.auth.uid ||
+        resource.data.tenantUserId == request.auth.uid
+      );
+      allow create, update, delete: if isSignedIn() && request.resource.data.landlordId == request.auth.uid;
+    }
+
+    match /rr_agreements/{docId} {
+      allow read: if isSignedIn() && (
+        resource.data.landlordId == request.auth.uid ||
+        resource.data.tenantUserId == request.auth.uid
+      );
+      allow create, update, delete: if isSignedIn() && request.resource.data.landlordId == request.auth.uid;
+    }
+
+    match /rr_expenses/{docId} {
+      allow read, create, update, delete: if isSignedIn() && (
+        resource.data.landlordId == request.auth.uid ||
+        request.resource.data.landlordId == request.auth.uid
+      );
+    }
+
+    match /rr_maintenance/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && resource.data.landlordId == request.auth.uid;
+    }
+
+    match /rr_notifications/{docId} {
+      allow read, update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn();
+    }
+  }
+}
