@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
+import { showAlert } from '../../utils/alert';
 import { COLLECTIONS, subscribeByField, updateDocument } from '../../services/firestoreService';
 import { COLORS, SPACING } from '../../theme/theme';
 import { Card, EmptyState, ScreenHeader } from '../../components/UI';
@@ -21,7 +22,11 @@ export default function NotificationsScreen({ navigation }) {
 
   const markRead = async (item) => {
     if (!item.read) {
-      await updateDocument(COLLECTIONS.NOTIFICATIONS, item.id, { read: true });
+      try {
+        await updateDocument(COLLECTIONS.NOTIFICATIONS, item.id, { read: true });
+      } catch (err) {
+        showAlert('Error', err.message || 'Could not update notification.');
+      }
     }
   };
 

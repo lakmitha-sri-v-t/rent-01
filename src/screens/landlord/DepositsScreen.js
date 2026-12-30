@@ -7,6 +7,7 @@ import {
   Modal,
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
+import { showAlert } from '../../utils/alert';
 import {
   COLLECTIONS,
   createDocument,
@@ -24,7 +25,6 @@ import {
   ScreenHeader,
 } from '../../components/UI';
 import { formatCurrency, formatDate } from '../../utils/format';
-import { showAlert } from '../../utils/alerts';
 
 export default function DepositsScreen({ navigation }) {
   const { user } = useAuth();
@@ -60,6 +60,7 @@ export default function DepositsScreen({ navigation }) {
       await createDocument(COLLECTIONS.DEPOSITS, {
         landlordId: user.uid,
         tenantId: tenant.id,
+        tenantUserId: tenant.userId || '',
         tenantName: tenant.name,
         flatNumber: tenant.flatNumber || '',
         propertyName: tenant.propertyName || '',
@@ -71,8 +72,12 @@ export default function DepositsScreen({ navigation }) {
         notes: form.notes.trim(),
       });
       setModalOpen(false);
+      showAlert(
+        'Successfully Saved',
+        `Security deposit for ${tenant.name} has been successfully saved.`
+      );
     } catch (err) {
-      showAlert('Error', err.message);
+      showAlert('Error', err.message || 'Could not save deposit details.');
     } finally {
       setSaving(false);
     }
@@ -83,12 +88,17 @@ export default function DepositsScreen({ navigation }) {
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Confirm Refund',
-        onPress: () =>
-          updateDocument(COLLECTIONS.DEPOSITS, dep.id, {
-            status: 'refunded',
-            refundAmount: dep.amount,
-            refundDate: new Date().toISOString().slice(0, 10),
-          }),
+        onPress: async () => {
+          try {
+            await updateDocument(COLLECTIONS.DEPOSITS, dep.id, {
+              status: 'refunded',
+              refundAmount: dep.amount,
+              refundDate: new Date().toISOString().slice(0, 10),
+            });
+          } catch (err) {
+            showAlert('Error', err.message || 'Could not update deposit.');
+          }
+        },
       },
     ]);
   };

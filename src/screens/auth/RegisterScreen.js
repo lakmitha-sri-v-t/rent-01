@@ -9,10 +9,10 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { showAlert } from '../../utils/alert';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS, RADIUS, SPACING } from '../../theme/theme';
 import { Button, Input } from '../../components/UI';
-import { showAlert } from '../../utils/alerts';
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();

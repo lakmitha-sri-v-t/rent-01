@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { showAlert } from '../../utils/alert';
 import { useAuth } from '../../context/AuthContext';
 import {
   COLLECTIONS,
@@ -27,7 +28,6 @@ import {
   ScreenHeader,
   SearchBar,
 } from '../../components/UI';
-import { showAlert } from '../../utils/alerts';
 
 export default function PropertiesScreen({ navigation }) {
   const { user } = useAuth();
@@ -100,8 +100,12 @@ export default function PropertiesScreen({ navigation }) {
         await createDocument(COLLECTIONS.PROPERTIES, payload);
       }
       setModalOpen(false);
+      showAlert(
+        'Successfully Saved',
+        `Property "${payload.name}" has been successfully saved.`
+      );
     } catch (err) {
-      showAlert('Error', err.message);
+      showAlert('Error', err.message || 'Could not save property details.');
     } finally {
       setSaving(false);
     }
@@ -113,7 +117,13 @@ export default function PropertiesScreen({ navigation }) {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => deleteDocument(COLLECTIONS.PROPERTIES, prop.id),
+        onPress: async () => {
+          try {
+            await deleteDocument(COLLECTIONS.PROPERTIES, prop.id);
+          } catch (err) {
+            showAlert('Error', err.message || 'Could not delete property.');
+          }
+        },
       },
     ]);
   };

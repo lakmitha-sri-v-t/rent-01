@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { showAlert } from '../../utils/alert';
 import { useAuth } from '../../context/AuthContext';
 import {
   COLLECTIONS,
@@ -27,7 +28,6 @@ import {
   SearchBar,
 } from '../../components/UI';
 import { formatCurrency, formatDate } from '../../utils/format';
-import { showAlert } from '../../utils/alerts';
 
 export default function TenantsScreen({ navigation }) {
   const { user } = useAuth();
@@ -130,14 +130,24 @@ export default function TenantsScreen({ navigation }) {
         await createDocument(COLLECTIONS.TENANTS, payload);
       }
       if (selectedFlat) {
-        await updateDocument(COLLECTIONS.FLATS, selectedFlat.id, {
-          status: 'occupied',
-          tenantName: payload.name,
-        });
+        try {
+          await updateDocument(COLLECTIONS.FLATS, selectedFlat.id, {
+            status: 'occupied',
+            tenantName: payload.name,
+          });
+        } catch (flatErr) {
+          console.warn('Could not mark flat occupied:', flatErr?.message || flatErr);
+        }
       }
       setModalOpen(false);
+      showAlert(
+        'Successfully Saved',
+        editing
+          ? `${payload.name}'s details have been successfully saved.`
+          : `${payload.name} has been successfully saved as a tenant.`
+      );
     } catch (err) {
-      showAlert('Error', err.message);
+      showAlert('Error', err.message || 'Could not save tenant details.');
     } finally {
       setSaving(false);
     }
@@ -150,15 +160,19 @@ export default function TenantsScreen({ navigation }) {
         text: 'Confirm Move-Out',
         style: 'destructive',
         onPress: async () => {
-          await updateDocument(COLLECTIONS.TENANTS, tenant.id, {
-            status: 'moved_out',
-            moveOutDate: new Date().toISOString().slice(0, 10),
-          });
-          if (tenant.flatId) {
-            await updateDocument(COLLECTIONS.FLATS, tenant.flatId, {
-              status: 'vacant',
-              tenantName: '',
+          try {
+            await updateDocument(COLLECTIONS.TENANTS, tenant.id, {
+              status: 'moved_out',
+              moveOutDate: new Date().toISOString().slice(0, 10),
             });
+            if (tenant.flatId) {
+              await updateDocument(COLLECTIONS.FLATS, tenant.flatId, {
+                status: 'vacant',
+                tenantName: '',
+              });
+            }
+          } catch (err) {
+            showAlert('Error', err.message || 'Could not move out tenant.');
           }
         },
       },

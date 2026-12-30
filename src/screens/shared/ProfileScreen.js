@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
+import { showAlert } from '../../utils/alert';
 import { COLORS, SPACING } from '../../theme/theme';
 import { Badge, Button, Card, Input, ScreenHeader } from '../../components/UI';
-import { showAlert } from '../../utils/alerts';
 
 export default function ProfileScreen({ navigation }) {
   const { user, profile, updateUserProfile, logout } = useAuth();
@@ -34,7 +34,7 @@ export default function ProfileScreen({ navigation }) {
         address: address.trim(),
         city: city.trim(),
       });
-      showAlert('Saved', 'Your profile has been updated.');
+      showAlert('Successfully Saved', 'Your profile details have been successfully saved.');
     } catch (err) {
       showAlert('Error', err.message || 'Could not update profile.');
     } finally {

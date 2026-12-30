@@ -14,7 +14,7 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../config/firebase';
+import { auth, db, storage } from '../config/firebase';
 
 export const COLLECTIONS = {
   USERS: 'rr_users',
@@ -29,7 +29,15 @@ export const COLLECTIONS = {
   NOTIFICATIONS: 'rr_notifications',
 };
 
+function requireAuth() {
+  if (!auth.currentUser) {
+    throw new Error('You must be signed in to save records. Please log in again.');
+  }
+  return auth.currentUser;
+}
+
 export async function createDocument(colName, data) {
+  requireAuth();
   const refCol = collection(db, colName);
   const res = await addDoc(refCol, {
     ...data,
@@ -40,6 +48,7 @@ export async function createDocument(colName, data) {
 }
 
 export async function setDocument(colName, id, data, merge = true) {
+  requireAuth();
   await setDoc(
     doc(db, colName, id),
     { ...data, updatedAt: serverTimestamp() },
@@ -53,6 +62,7 @@ export async function getDocument(colName, id) {
 }
 
 export async function updateDocument(colName, id, data) {
+  requireAuth();
   await updateDoc(doc(db, colName, id), {
     ...data,
     updatedAt: serverTimestamp(),
@@ -60,6 +70,7 @@ export async function updateDocument(colName, id, data) {
 }
 
 export async function deleteDocument(colName, id) {
+  requireAuth();
   await deleteDoc(doc(db, colName, id));
 }
 
@@ -78,7 +89,11 @@ export function subscribeByField(colName, field, value, onData, onError) {
       onData(items);
     },
     (err) => {
-      if (onError) onError(err);
+      if (onError) {
+        onError(err);
+      } else {
+        console.error(`Firestore subscription failed for ${colName}:`, err);
+      }
     }
   );
 }
@@ -100,13 +115,19 @@ export async function createNotification({
   relatedId = null,
 }) {
   if (!userId) return null;
-  return createDocument(COLLECTIONS.NOTIFICATIONS, {
-    userId,
-    title,
-    message,
-    type,
-    relatedId,
-    read: false,
-    date: new Date().toISOString(),
-  });
+  try {
+    return await createDocument(COLLECTIONS.NOTIFICATIONS, {
+      userId,
+      title,
+      message,
+      type,
+      relatedId,
+      read: false,
+      date: new Date().toISOString(),
+    });
+  } catch (err) {
+    // Notifications should not block primary save actions.
+    console.warn('Notification create failed:', err?.message || err);
+    return null;
+  }
 }

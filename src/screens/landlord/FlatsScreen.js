@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { showAlert } from '../../utils/alert';
 import { useAuth } from '../../context/AuthContext';
 import {
   COLLECTIONS,
@@ -28,7 +29,6 @@ import {
   SearchBar,
 } from '../../components/UI';
 import { formatCurrency } from '../../utils/format';
-import { showAlert } from '../../utils/alerts';
 
 export default function FlatsScreen({ navigation, route }) {
   const { user } = useAuth();
@@ -122,8 +122,12 @@ export default function FlatsScreen({ navigation, route }) {
         await createDocument(COLLECTIONS.FLATS, payload);
       }
       setModalOpen(false);
+      showAlert(
+        'Successfully Saved',
+        `Flat ${payload.flatNumber} has been successfully saved.`
+      );
     } catch (err) {
-      showAlert('Error', err.message);
+      showAlert('Error', err.message || 'Could not save flat details.');
     } finally {
       setSaving(false);
     }
@@ -135,7 +139,13 @@ export default function FlatsScreen({ navigation, route }) {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => deleteDocument(COLLECTIONS.FLATS, flat.id),
+        onPress: async () => {
+          try {
+            await deleteDocument(COLLECTIONS.FLATS, flat.id);
+          } catch (err) {
+            showAlert('Error', err.message || 'Could not delete flat.');
+          }
+        },
       },
     ]);
   };

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../context/AuthContext';
+import { showAlert } from '../../utils/alert';
 import {
   COLLECTIONS,
   createDocument,
@@ -28,7 +29,6 @@ import {
   ScreenHeader,
 } from '../../components/UI';
 import { formatDate } from '../../utils/format';
-import { showAlert } from '../../utils/alerts';
 
 export default function MaintenanceScreen({ navigation }) {
   const { user, profile, isLandlord } = useAuth();
@@ -95,15 +95,23 @@ export default function MaintenanceScreen({ navigation }) {
       setPhotoUri(null);
       setForm({ title: '', description: '', priority: 'medium', flatNumber: '', assignedTo: '' });
       setModalOpen(false);
+      showAlert(
+        'Successfully Saved',
+        'Your maintenance request has been successfully saved.'
+      );
     } catch (err) {
-      showAlert('Error', err.message);
+      showAlert('Error', err.message || 'Could not save maintenance request.');
     } finally {
       setSaving(false);
     }
   };
 
   const updateStatus = async (item, newStatus) => {
-    await updateDocument(COLLECTIONS.MAINTENANCE, item.id, { status: newStatus });
+    try {
+      await updateDocument(COLLECTIONS.MAINTENANCE, item.id, { status: newStatus });
+    } catch (err) {
+      showAlert('Error', err.message || 'Could not update maintenance request.');
+    }
   };
 
   const filtered = requests.filter((r) => (filter === 'all' ? true : r.status === filter));

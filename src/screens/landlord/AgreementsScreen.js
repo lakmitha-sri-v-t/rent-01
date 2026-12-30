@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useAuth } from '../../context/AuthContext';
+import { showAlert } from '../../utils/alert';
 import {
   COLLECTIONS,
   createDocument,
@@ -27,7 +28,6 @@ import {
   ScreenHeader,
 } from '../../components/UI';
 import { daysUntil, formatDate } from '../../utils/format';
-import { showAlert } from '../../utils/alerts';
 
 export default function AgreementsScreen({ navigation }) {
   const { user } = useAuth();
@@ -79,6 +79,7 @@ export default function AgreementsScreen({ navigation }) {
       const id = await createDocument(COLLECTIONS.AGREEMENTS, {
         landlordId: user.uid,
         tenantId: tenant.id,
+        tenantUserId: tenant.userId || '',
         tenantName: tenant.name,
         flatNumber: tenant.flatNumber || '',
         propertyName: tenant.propertyName || '',
@@ -97,8 +98,12 @@ export default function AgreementsScreen({ navigation }) {
       });
       setPdfFile(null);
       setModalOpen(false);
+      showAlert(
+        'Successfully Saved',
+        `Rental agreement for ${tenant.name} has been successfully saved.`
+      );
     } catch (err) {
-      showAlert('Error', err.message);
+      showAlert('Error', err.message || 'Could not save rental agreement.');
     } finally {
       setSaving(false);
     }

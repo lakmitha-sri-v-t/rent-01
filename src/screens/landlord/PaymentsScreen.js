@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { showAlert } from '../../utils/alert';
 import { useAuth } from '../../context/AuthContext';
 import {
   COLLECTIONS,
@@ -35,7 +36,6 @@ import {
   getMonthKey,
   isOverdue,
 } from '../../utils/format';
-import { showAlert } from '../../utils/alerts';
 
 export default function PaymentsScreen({ navigation }) {
   const { user, profile } = useAuth();
@@ -136,8 +136,12 @@ export default function PaymentsScreen({ navigation }) {
         relatedId: id,
       });
       setModalOpen(false);
+      showAlert(
+        'Successfully Saved',
+        `Payment record for ${tenant.name} has been successfully saved.`
+      );
     } catch (err) {
-      showAlert('Error', err.message);
+      showAlert('Error', err.message || 'Could not save payment record.');
     } finally {
       setSaving(false);
     }

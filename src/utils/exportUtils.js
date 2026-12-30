@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
 import { Platform } from 'react-native';
 import { formatCurrency, formatDate } from './format';
-import { showAlert } from './alerts';
+import { showAlert } from './alert';
 
 export async function generateAndShareReceiptPDF(payment, landlordName = 'RentRoost Landlord') {
   const html = `
