@@ -6,7 +6,6 @@ import {
   ScrollView,
   Modal,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
@@ -29,6 +28,7 @@ import {
   SearchBar,
 } from '../../components/UI';
 import { formatCurrency } from '../../utils/format';
+import { showAlert } from '../../utils/alerts';
 
 export default function FlatsScreen({ navigation, route }) {
   const { user } = useAuth();
@@ -102,7 +102,7 @@ export default function FlatsScreen({ navigation, route }) {
 
   const handleSave = async () => {
     if (!form.flatNumber.trim() || !form.rentAmount) {
-      Alert.alert('Validation', 'Flat number and monthly rent are required.');
+      showAlert('Validation', 'Flat number and monthly rent are required.');
       return;
     }
     const prop = properties.find((p) => p.id === form.propertyId);
@@ -123,14 +123,14 @@ export default function FlatsScreen({ navigation, route }) {
       }
       setModalOpen(false);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = (flat) => {
-    Alert.alert('Delete Flat', `Delete Flat ${flat.flatNumber}?`, [
+    showAlert('Delete Flat', `Delete Flat ${flat.flatNumber}?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',

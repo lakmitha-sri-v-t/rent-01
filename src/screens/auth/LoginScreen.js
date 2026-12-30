@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -13,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS, RADIUS, SPACING } from '../../theme/theme';
 import { Button, Input } from '../../components/UI';
+import { showAlert } from '../../utils/alerts';
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
@@ -22,14 +22,14 @@ export default function LoginScreen({ navigation }) {
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
-      Alert.alert('Missing fields', 'Please enter your email and password.');
+      showAlert('Missing fields', 'Please enter your email and password.');
       return;
     }
     setLoading(true);
     try {
       await login(email, password);
     } catch (err) {
-      Alert.alert('Login failed', err.message || 'Please check your credentials.');
+      showAlert('Login failed', err.message || 'Please check your credentials.');
     } finally {
       setLoading(false);
     }

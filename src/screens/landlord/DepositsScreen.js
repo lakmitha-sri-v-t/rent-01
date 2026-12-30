@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   Modal,
-  Alert,
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -25,6 +24,7 @@ import {
   ScreenHeader,
 } from '../../components/UI';
 import { formatCurrency, formatDate } from '../../utils/format';
+import { showAlert } from '../../utils/alerts';
 
 export default function DepositsScreen({ navigation }) {
   const { user } = useAuth();
@@ -52,7 +52,7 @@ export default function DepositsScreen({ navigation }) {
   const handleSave = async () => {
     const tenant = tenants.find((t) => t.id === form.tenantId);
     if (!tenant || !form.amount) {
-      Alert.alert('Validation', 'Select a tenant and enter deposit amount.');
+      showAlert('Validation', 'Select a tenant and enter deposit amount.');
       return;
     }
     setSaving(true);
@@ -72,14 +72,14 @@ export default function DepositsScreen({ navigation }) {
       });
       setModalOpen(false);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setSaving(false);
     }
   };
 
   const handleRefund = (dep) => {
-    Alert.alert('Refund Deposit', `Mark deposit of ${formatCurrency(dep.amount)} as refunded?`, [
+    showAlert('Refund Deposit', `Mark deposit of ${formatCurrency(dep.amount)} as refunded?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Confirm Refund',

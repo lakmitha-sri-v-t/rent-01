@@ -6,7 +6,6 @@ import {
   ScrollView,
   Modal,
   Image,
-  Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../context/AuthContext';
@@ -29,6 +28,7 @@ import {
   ScreenHeader,
 } from '../../components/UI';
 import { formatDate } from '../../utils/format';
+import { showAlert } from '../../utils/alerts';
 
 export default function MaintenanceScreen({ navigation }) {
   const { user, profile, isLandlord } = useAuth();
@@ -63,7 +63,7 @@ export default function MaintenanceScreen({ navigation }) {
 
   const handleSubmit = async () => {
     if (!form.title.trim() || !form.description.trim()) {
-      Alert.alert('Validation', 'Please provide issue title and description.');
+      showAlert('Validation', 'Please provide issue title and description.');
       return;
     }
     setSaving(true);
@@ -96,7 +96,7 @@ export default function MaintenanceScreen({ navigation }) {
       setForm({ title: '', description: '', priority: 'medium', flatNumber: '', assignedTo: '' });
       setModalOpen(false);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setSaving(false);
     }

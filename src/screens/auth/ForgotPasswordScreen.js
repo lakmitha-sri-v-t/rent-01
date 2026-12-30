@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS, RADIUS, SPACING } from '../../theme/theme';
 import { Button, Input } from '../../components/UI';
+import { showAlert } from '../../utils/alerts';
 
 export default function ForgotPasswordScreen({ navigation }) {
   const { forgotPassword } = useAuth();
@@ -12,17 +13,17 @@ export default function ForgotPasswordScreen({ navigation }) {
 
   const handleReset = async () => {
     if (!email.trim()) {
-      Alert.alert('Email required', 'Please enter your registered email address.');
+      showAlert('Email required', 'Please enter your registered email address.');
       return;
     }
     setLoading(true);
     try {
       await forgotPassword(email);
-      Alert.alert('Reset Email Sent', 'Check your inbox for password reset instructions.', [
+      showAlert('Reset Email Sent', 'Check your inbox for password reset instructions.', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (err) {
-      Alert.alert('Error', err.message || 'Could not send reset email.');
+      showAlert('Error', err.message || 'Could not send reset email.');
     } finally {
       setLoading(false);
     }

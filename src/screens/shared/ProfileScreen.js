@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS, SPACING } from '../../theme/theme';
 import { Badge, Button, Card, Input, ScreenHeader } from '../../components/UI';
+import { showAlert } from '../../utils/alerts';
 
 export default function ProfileScreen({ navigation }) {
   const { user, profile, updateUserProfile, logout } = useAuth();
@@ -22,7 +23,7 @@ export default function ProfileScreen({ navigation }) {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Validation', 'Name cannot be empty.');
+      showAlert('Validation', 'Name cannot be empty.');
       return;
     }
     setSaving(true);
@@ -33,16 +34,16 @@ export default function ProfileScreen({ navigation }) {
         address: address.trim(),
         city: city.trim(),
       });
-      Alert.alert('Saved', 'Your profile has been updated.');
+      showAlert('Saved', 'Your profile has been updated.');
     } catch (err) {
-      Alert.alert('Error', err.message || 'Could not update profile.');
+      showAlert('Error', err.message || 'Could not update profile.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleLogout = () => {
-    Alert.alert('Log Out', 'Are you sure you want to sign out?', [
+    showAlert('Log Out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log Out', style: 'destructive', onPress: logout },
     ]);

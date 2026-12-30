@@ -6,7 +6,6 @@ import {
   ScrollView,
   Modal,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
@@ -28,6 +27,7 @@ import {
   SearchBar,
 } from '../../components/UI';
 import { formatCurrency, formatDate } from '../../utils/format';
+import { showAlert } from '../../utils/alerts';
 
 export default function TenantsScreen({ navigation }) {
   const { user } = useAuth();
@@ -103,7 +103,7 @@ export default function TenantsScreen({ navigation }) {
 
   const handleSave = async () => {
     if (!form.name.trim() || !form.phone.trim()) {
-      Alert.alert('Validation', 'Tenant name and phone number are required.');
+      showAlert('Validation', 'Tenant name and phone number are required.');
       return;
     }
     const selectedFlat = flats.find((f) => f.id === form.flatId);
@@ -137,14 +137,14 @@ export default function TenantsScreen({ navigation }) {
       }
       setModalOpen(false);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setSaving(false);
     }
   };
 
   const handleMoveOut = (tenant) => {
-    Alert.alert('Move-Out Tenant', `Mark ${tenant.name} as moved out and free the flat?`, [
+    showAlert('Move-Out Tenant', `Mark ${tenant.name} as moved out and free the flat?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Confirm Move-Out',

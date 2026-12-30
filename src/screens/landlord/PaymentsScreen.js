@@ -6,7 +6,6 @@ import {
   ScrollView,
   Modal,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
@@ -36,6 +35,7 @@ import {
   getMonthKey,
   isOverdue,
 } from '../../utils/format';
+import { showAlert } from '../../utils/alerts';
 
 export default function PaymentsScreen({ navigation }) {
   const { user, profile } = useAuth();
@@ -97,7 +97,7 @@ export default function PaymentsScreen({ navigation }) {
   const handleSave = async () => {
     const tenant = tenants.find((t) => t.id === form.tenantId);
     if (!tenant) {
-      Alert.alert('Select Tenant', 'Please select a tenant first.');
+      showAlert('Select Tenant', 'Please select a tenant first.');
       return;
     }
     const due = Number(form.totalDue) || 0;
@@ -137,7 +137,7 @@ export default function PaymentsScreen({ navigation }) {
       });
       setModalOpen(false);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setSaving(false);
     }
@@ -156,7 +156,7 @@ export default function PaymentsScreen({ navigation }) {
       type: 'reminder',
       relatedId: p.id,
     });
-    Alert.alert('Reminder Scheduled', `Notification scheduled for ${p.tenantName}.`);
+    showAlert('Reminder Scheduled', `Notification scheduled for ${p.tenantName}.`);
   };
 
   return (

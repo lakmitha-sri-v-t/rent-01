@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -13,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { COLORS, RADIUS, SPACING } from '../../theme/theme';
 import { Button, Input } from '../../components/UI';
+import { showAlert } from '../../utils/alerts';
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
@@ -25,14 +25,14 @@ export default function RegisterScreen({ navigation }) {
 
   const handleRegister = async () => {
     if (!name.trim() || !email.trim() || password.length < 6) {
-      Alert.alert('Invalid details', 'Enter name, valid email, and password (6+ characters).');
+      showAlert('Invalid details', 'Enter name, valid email, and password (6+ characters).');
       return;
     }
     setLoading(true);
     try {
       await register({ name, email, password, phone, role });
     } catch (err) {
-      Alert.alert('Registration failed', err.message || 'Could not create account.');
+      showAlert('Registration failed', err.message || 'Could not create account.');
     } finally {
       setLoading(false);
     }

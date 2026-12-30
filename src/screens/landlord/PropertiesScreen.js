@@ -6,7 +6,6 @@ import {
   ScrollView,
   Modal,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
@@ -28,6 +27,7 @@ import {
   ScreenHeader,
   SearchBar,
 } from '../../components/UI';
+import { showAlert } from '../../utils/alerts';
 
 export default function PropertiesScreen({ navigation }) {
   const { user } = useAuth();
@@ -81,7 +81,7 @@ export default function PropertiesScreen({ navigation }) {
 
   const handleSave = async () => {
     if (!form.name.trim() || !form.address.trim()) {
-      Alert.alert('Validation', 'Property name and address are required.');
+      showAlert('Validation', 'Property name and address are required.');
       return;
     }
     setSaving(true);
@@ -101,14 +101,14 @@ export default function PropertiesScreen({ navigation }) {
       }
       setModalOpen(false);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = (prop) => {
-    Alert.alert('Delete Property', `Delete "${prop.name}"?`, [
+    showAlert('Delete Property', `Delete "${prop.name}"?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',

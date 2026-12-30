@@ -1,8 +1,9 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
 import { formatCurrency, formatDate } from './format';
+import { showAlert } from './alerts';
 
 export async function generateAndShareReceiptPDF(payment, landlordName = 'RentRoost Landlord') {
   const html = `
@@ -78,7 +79,7 @@ export async function generateAndShareReceiptPDF(payment, landlordName = 'RentRo
       UTI: 'com.adobe.pdf',
     });
   } else {
-    Alert.alert('Receipt Generated', `Saved to: ${uri}`);
+    showAlert('Receipt Generated', `Saved to: ${uri}`);
   }
   return uri;
 }
@@ -159,7 +160,7 @@ export async function exportCSV({ filename, headers, rows }) {
   ].join('\n');
 
   if (Platform.OS === 'web') {
-    Alert.alert('CSV Ready', `Prepared ${rows.length} rows for ${filename}.`);
+    showAlert('CSV Ready', `Prepared ${rows.length} rows for ${filename}.`);
     return csv;
   }
 

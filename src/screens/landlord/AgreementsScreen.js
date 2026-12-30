@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   Modal,
-  Alert,
   Linking,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -28,6 +27,7 @@ import {
   ScreenHeader,
 } from '../../components/UI';
 import { daysUntil, formatDate } from '../../utils/format';
+import { showAlert } from '../../utils/alerts';
 
 export default function AgreementsScreen({ navigation }) {
   const { user } = useAuth();
@@ -66,7 +66,7 @@ export default function AgreementsScreen({ navigation }) {
   const handleSave = async () => {
     const tenant = tenants.find((t) => t.id === form.tenantId);
     if (!tenant || !form.expiryDate) {
-      Alert.alert('Validation', 'Select a tenant and enter expiry date (YYYY-MM-DD).');
+      showAlert('Validation', 'Select a tenant and enter expiry date (YYYY-MM-DD).');
       return;
     }
     setSaving(true);
@@ -98,7 +98,7 @@ export default function AgreementsScreen({ navigation }) {
       setPdfFile(null);
       setModalOpen(false);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      showAlert('Error', err.message);
     } finally {
       setSaving(false);
     }
